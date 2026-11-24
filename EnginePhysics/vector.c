@@ -16,6 +16,8 @@ void vector_init(vector *vec, float x, float y) {
     // Acceleration init
     vec->x_acc = 0;
     vec->y_acc= 0;
+    // Angle init
+    vec->angle = 0;
 }
 
 /**

@@ -8,6 +8,7 @@ typedef struct {
     float y_vel;
     float x_acc;
     float y_acc;
+    float angle;
 } vector;
 
 void vector_init(vector *vec, float x, float y);

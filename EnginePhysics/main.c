@@ -16,6 +16,7 @@
     float ball_acc = 10.0f; // 10 Pixels per second per second
     float friction_acc = 3; // 3 Pixels per second per second
     float ball_radius = 30; // 30 Pixel radius
+    float wall_bounce_factor = -0.95;
 
     // Declarations
     static void update();
@@ -43,7 +44,7 @@
         float dt = GetFrameTime();
         bool keyDown = false;
 
-        // Calculate new velocities
+        // Calculate new velocities from key presses
         if (IsKeyDown(KEY_W)) {
             ball.y_vel -= (ball_acc - friction_acc) * dt;
             keyDown = true;
@@ -61,40 +62,44 @@
             keyDown = true;
         }
 
+        // Calculate friction from lack of key presses
         if (!keyDown) {
             if (ball.x_vel != 0) {
                 ball.x_vel += copysignf(friction_acc * dt, -1 * ball.x_vel);
-                
-                //copysignf(ball.x_vel, -1 * ball.x_vel) * friction_acc * dt;
             }
             if (ball.y_vel != 0) {
                 ball.y_vel += copysignf(friction_acc * dt, -1 * ball.y_vel);
-                // ball.y_vel += ((ball.y_vel) / fabs(ball.y_vel)) * friction_acc * dt;
             }
         }
         
-
         // Calculate new posiitons
         ball.x_pos += ball.x_vel;
         ball.y_pos += ball.y_vel;
 
+        ball.angle = tanf(ball.y_vel / ball.x_vel);
+        
+
         // Check X posiitoning
         if (ball.x_pos - ball_radius < 0) {
             ball.x_pos = 0 + ball_radius;
-            ball.x_vel = 0;
+            // ball.x_vel = 0;
+            ball.x_vel *= wall_bounce_factor;
         }
         else if (ball.x_pos + ball_radius > SCREEN_WIDTH) {
             ball.x_pos = SCREEN_WIDTH - ball_radius;
-            ball.x_vel = 0;
+            // ball.x_vel = 0;
+            ball.x_vel *= wall_bounce_factor;
         }
         // Check Y positioning
         if (ball.y_pos - ball_radius < 0) {
             ball.y_pos = 0 + ball_radius;
-            ball.y_vel = 0;
+            // ball.y_vel = 0;
+            ball.y_vel *= wall_bounce_factor;
         }
         else if (ball.y_pos + ball_radius > SCREEN_HEIGHT) {
             ball.y_pos = SCREEN_HEIGHT - ball_radius;
-            ball.y_vel = 0;
+            // ball.y_vel = 0;
+            ball.y_vel *= wall_bounce_factor;
         }
     }
 
