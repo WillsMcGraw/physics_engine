@@ -12,17 +12,21 @@
 #define SCREEN_HEIGHT 400
 
 // Global Variables
-vector ball;
+vector ball1;
+vector ball2;
 float ball_acc = 10.0f; // 10 Pixels per second per second
 float friction_acc = 3; // 3 Pixels per second per second
 float ball_radius = 30; // 30 Pixel radius
 float wall_bounce_factor = -0.95;
+float ball_mass = 1;
 
 // Declarations
 static void update();
 static void draw();
 static void check_keys(vector *ball);
 static void check_positioning(vector *ball);
+static bool check_collision(vector ball_1, vector ball_2);
+static void handle_collision(vector *ball_1, vector *ball_2);
 
 
 int main(int argc, char *argv[]) {
@@ -30,7 +34,8 @@ int main(int argc, char *argv[]) {
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "raylib - basic window");
     SetTargetFPS(60); 
 
-    vector_init(&ball, (float) SCREEN_WIDTH / 2, (float) SCREEN_HEIGHT / 2);
+    vector_init(&ball1, (float) SCREEN_WIDTH / 2, (float) SCREEN_HEIGHT / 2);
+    vector_init(&ball2, (float) 200, (float) 200);
 
     // Basic testing
     while (!WindowShouldClose()) {
@@ -43,8 +48,14 @@ int main(int argc, char *argv[]) {
 }
 
 static void update() {
-    check_keys(&ball);
-    check_positioning(&ball);
+    check_keys(&ball1);
+    check_positioning(&ball1);
+    check_positioning(&ball2);
+    if (check_collision(ball1, ball2)) {
+        DrawText("Collision detected!", 300, 200, 20, LIGHTGRAY);
+        handle_collision(&ball1, &ball2);
+    }
+    
 }
 
 /**
@@ -54,7 +65,8 @@ static void draw() {
     BeginDrawing();
         ClearBackground(RAYWHITE);
         DrawText("Use W, A, S, D to move!", 190, 200, 20, LIGHTGRAY);
-        DrawCircle((int)ball.x_pos, (int)ball.y_pos, ball_radius, MAROON);
+        DrawCircle((int)ball1.x_pos, (int)ball1.y_pos, ball_radius, MAROON);
+        DrawCircle((int)ball2.x_pos, (int)ball2.y_pos, ball_radius, GREEN);
     EndDrawing();
 }
 
@@ -123,4 +135,26 @@ static void check_positioning(vector *ball) {
         ball->y_pos = SCREEN_HEIGHT - ball_radius;
         ball->y_vel *= wall_bounce_factor;
     }   
+}
+
+/**
+ * A helper method that checks if two vectors are colliding. True if so, false if not
+ */
+static bool check_collision(vector ball_1, vector ball_2) {
+    return pow(ball_1.x_pos - ball_2.x_pos, 2) + pow(ball_1.y_pos - ball_2.y_pos, 2) <= pow(2 * ball_radius, 2);
+}
+static void handle_collision(vector *ball_1, vector *ball_2) {
+    float contact_angle = atan2(ball_2->y_pos - ball_1->y_pos, ball_2->x_pos - ball_1->x_pos);
+
+    float ball_1_x_vel = ball_1->x_vel 
+                            - ((2 * ball_mass) / (2 * ball_mass)) 
+                            * ((vector_dot(*ball_1, *ball_2)) / (pow(fabs(ball_1->x_vel - ball_2->x_vel), 2)))
+                            * (ball_1->x_vel - ball_2->x_vel);
+    float ball_1_y_vel = ball_1->y_vel 
+                            - ((2 * ball_mass) / (2 * ball_mass)) 
+                            * ((vector_dot(*ball_1, *ball_2)) / (pow(fabs(ball_1->y_vel - ball_2->y_vel), 2)))
+                            * (ball_1->y_vel - ball_2->y_vel);
+    
+    ball_1->x_vel = ball_1_x_vel;
+    ball_1->y_vel = ball_1_y_vel;
 }

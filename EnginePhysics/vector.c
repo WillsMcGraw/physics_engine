@@ -62,3 +62,10 @@ vector vector_divide(vector vec, float scalar) {
 vector vector_negate(vector vec) {
     return vector_multiply(vec, -1);
 }
+
+/**
+ * A function to calculate the dot product of two vectors' velocity vectors
+ */
+float vector_dot(vector vec_1, vector vec_2) {
+    return (float) vec_1.x_vel * vec_2.x_vel + vec_1.y_vel * vec_2.y_vel;
+}

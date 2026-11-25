@@ -16,5 +16,6 @@ vector vector_subtract(vector vec1, vector vec2);
 vector vector_multiply(vector vec, float scalar);
 vector vector_divide(vector vec, float scalar);
 vector vector_negate(vector vec);
+float vector_dot(vector vec_1, vector vec_2);
 
 #endif
