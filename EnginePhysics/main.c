@@ -17,7 +17,7 @@
 vector ball1;
 vector ball2;
 float ball_acc = 10.0f; // 10 Pixels per second per second
-float friction_acc = 3; // 3 Pixels per second per second
+float friction_acc = 0.5; // 3 Pixels per second per second
 float ball_radius = 30; // 30 Pixel radius
 float wall_bounce_factor = -0.95;
 float ball_mass = 1;
@@ -36,8 +36,8 @@ int main(int argc, char *argv[]) {
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "raylib - basic window");
     SetTargetFPS(60); 
 
-    vector_init(&ball1, (float) SCREEN_WIDTH / 2, (float) SCREEN_HEIGHT / 2, ball_mass);
-    vector_init(&ball2, (float) 200, (float) 200, ball_mass);
+    vector_init(&ball1, (float) SCREEN_WIDTH / 2, (float) SCREEN_HEIGHT / 2, ball_mass, true);
+    vector_init(&ball2, (float) 200, (float) 200, ball_mass, false);
 
     // Basic testing
     while (!WindowShouldClose()) {
@@ -51,6 +51,7 @@ int main(int argc, char *argv[]) {
 
 static void update() {
     check_keys(&ball1);
+    check_keys(&ball2);
     check_positioning(&ball1);
     check_positioning(&ball2);
     if (check_collision(ball1, ball2)) {
@@ -79,25 +80,28 @@ static void check_keys(vector *ball) {
     float dt = GetFrameTime();
     bool keyDown = false;
 
-    // Check for W key being pressed
-    if (IsKeyDown(KEY_W)) {
-        ball->y_vel -= (ball_acc - friction_acc) * dt;
-        keyDown = true;
-    }
-    // Check for S key being pressed
-    if (IsKeyDown(KEY_S)) {
-        ball->y_vel += (ball_acc - friction_acc) * dt;
-        keyDown = true;
-    }
-    // Check for A key being pressed
-    if (IsKeyDown(KEY_A)) {
-        ball->x_vel -= (ball_acc - friction_acc) * dt;
-        keyDown = true;
-    }
-    // Check for D key being pressed
-    if (IsKeyDown(KEY_D)) {
-        ball->x_vel += (ball_acc - friction_acc) * dt;
-        keyDown = true;
+    // Only the main ball should be moved with keys
+    if (ball->is_main) {
+        // Check for W key being pressed
+        if (IsKeyDown(KEY_W)) {
+            ball->y_vel -= (ball_acc - friction_acc) * dt;
+            keyDown = true;
+        }
+        // Check for S key being pressed
+        if (IsKeyDown(KEY_S)) {
+            ball->y_vel += (ball_acc - friction_acc) * dt;
+            keyDown = true;
+        }
+        // Check for A key being pressed
+        if (IsKeyDown(KEY_A)) {
+            ball->x_vel -= (ball_acc - friction_acc) * dt;
+            keyDown = true;
+        }
+        // Check for D key being pressed
+        if (IsKeyDown(KEY_D)) {
+            ball->x_vel += (ball_acc - friction_acc) * dt;
+            keyDown = true;
+        }
     }
 
     // Calculate friction from lack of key presses

@@ -7,7 +7,7 @@
 /**
  * A basic initialization function to give a vector x and y coordinates
  */
-void vector_init(vector *vec, float x, float y, float m) {
+void vector_init(vector *vec, float x, float y, float m, bool main) {
     // Position init
     vec->x_pos = x;
     vec->y_pos = y;
@@ -19,6 +19,9 @@ void vector_init(vector *vec, float x, float y, float m) {
     vec->y_acc= 0;
     // Mass init
     vec->mass = m;
+
+    // Main init
+    vec->is_main = main;
 }
 
 /**

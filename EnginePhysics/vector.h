@@ -9,9 +9,10 @@ typedef struct {
     float x_acc;
     float y_acc;
     float mass;
+    bool is_main;
 } vector;
 
-void vector_init(vector *vec, float x, float y, float m);
+void vector_init(vector *vec, float x, float y, float m, bool main);
 vector vector_add_vel(vector vec1, vector vec2);
 vector vector_subtract_vel(vector vec1, vector vec2);
 vector vector_multiply_vel(vector vec, float scalar);

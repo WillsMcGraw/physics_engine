@@ -22,8 +22,8 @@ void main (int argc, int* argv[]) {
     vector *vec1 = &v1;
     vector *vec2 = &v2;
     
-    vector_init(vec1, 100, 100, 5);
-    vector_init(vec2, 150, 150, 5);
+    vector_init(vec1, 100, 100, 5, false);
+    vector_init(vec2, 150, 150, 5, false);
     vec2->x_vel = -15;
     vec2->y_vel = -5;
 
