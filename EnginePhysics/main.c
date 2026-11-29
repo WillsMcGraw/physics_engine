@@ -16,6 +16,7 @@
 // Global Variables
 vector ball1;
 vector ball2;
+vector ball3;
 float ball_acc = 10.0f; // 10 Pixels per second per second
 float friction_acc = 0.5; // 3 Pixels per second per second
 float ball_radius = 30; // 30 Pixel radius
@@ -38,6 +39,7 @@ int main(int argc, char *argv[]) {
 
     vector_init(&ball1, (float) SCREEN_WIDTH / 2, (float) SCREEN_HEIGHT / 2, ball_mass, true);
     vector_init(&ball2, (float) 200, (float) 200, ball_mass, false);
+    vector_init(&ball3, (float) 600, (float) 200, ball_mass, false);
 
     // Basic testing
     while (!WindowShouldClose()) {
@@ -52,11 +54,18 @@ int main(int argc, char *argv[]) {
 static void update() {
     check_keys(&ball1);
     check_keys(&ball2);
+    check_keys(&ball3);
     check_positioning(&ball1);
     check_positioning(&ball2);
+    check_positioning(&ball3);
     if (check_collision(ball1, ball2)) {
-        DrawText("Collision detected!", 300, 200, 20, LIGHTGRAY);
         handle_collision(&ball1, &ball2);
+    }
+    if (check_collision(ball1, ball3)) {
+        handle_collision(&ball1, &ball3);
+    }
+    if (check_collision(ball2, ball3)) {
+        handle_collision(&ball2, &ball3);
     }
     
 }
@@ -70,6 +79,7 @@ static void draw() {
         DrawText("Use W, A, S, D to move!", 190, 200, 20, LIGHTGRAY);
         DrawCircle((int)ball1.x_pos, (int)ball1.y_pos, ball_radius, MAROON);
         DrawCircle((int)ball2.x_pos, (int)ball2.y_pos, ball_radius, GREEN);
+        DrawCircle((int)ball3.x_pos, (int)ball3.y_pos, ball_radius, GREEN);
     EndDrawing();
 }
 
