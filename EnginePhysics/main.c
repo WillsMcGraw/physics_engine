@@ -2,9 +2,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
+#include <unistd.h>
 
 // Header Files
 #include "vector.h"
+#include "basic_vector.h"
 #include "raylib.h"
 
 // Constants
@@ -34,8 +36,8 @@ int main(int argc, char *argv[]) {
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "raylib - basic window");
     SetTargetFPS(60); 
 
-    vector_init(&ball1, (float) SCREEN_WIDTH / 2, (float) SCREEN_HEIGHT / 2);
-    vector_init(&ball2, (float) 200, (float) 200);
+    vector_init(&ball1, (float) SCREEN_WIDTH / 2, (float) SCREEN_HEIGHT / 2, ball_mass);
+    vector_init(&ball2, (float) 200, (float) 200, ball_mass);
 
     // Basic testing
     while (!WindowShouldClose()) {
@@ -143,18 +145,68 @@ static void check_positioning(vector *ball) {
 static bool check_collision(vector ball_1, vector ball_2) {
     return pow(ball_1.x_pos - ball_2.x_pos, 2) + pow(ball_1.y_pos - ball_2.y_pos, 2) <= pow(2 * ball_radius, 2);
 }
-static void handle_collision(vector *ball_1, vector *ball_2) {
-    float contact_angle = atan2(ball_2->y_pos - ball_1->y_pos, ball_2->x_pos - ball_1->x_pos);
 
-    float ball_1_x_vel = ball_1->x_vel 
-                            - ((2 * ball_mass) / (2 * ball_mass)) 
-                            * ((vector_dot(*ball_1, *ball_2)) / (pow(fabs(ball_1->x_vel - ball_2->x_vel), 2)))
-                            * (ball_1->x_vel - ball_2->x_vel);
-    float ball_1_y_vel = ball_1->y_vel 
-                            - ((2 * ball_mass) / (2 * ball_mass)) 
-                            * ((vector_dot(*ball_1, *ball_2)) / (pow(fabs(ball_1->y_vel - ball_2->y_vel), 2)))
-                            * (ball_1->y_vel - ball_2->y_vel);
-    
-    ball_1->x_vel = ball_1_x_vel;
-    ball_1->y_vel = ball_1_y_vel;
+/**
+ * A helper method to handle vector collisions should they happen.
+ */
+static void handle_collision(vector *vec1, vector *vec2) {
+    // Calculate our normal and unit normal vector
+    basic_vector normal_vector;
+    basic_vector *norm_vec = &normal_vector;
+    basic_vector_init(norm_vec, vec2->x_pos - vec1->x_pos, vec2->y_pos - vec1->y_pos);
+    fprintf(stderr, "Normal Vector:\n");
+    bv_to_string(*norm_vec);
+
+    float distance = sqrtf(norm_vec->x * norm_vec->x + norm_vec->y * norm_vec->y);
+
+    basic_vector unit_normal_vector;
+    basic_vector *u_norm_vec = &unit_normal_vector;
+    basic_vector_init(u_norm_vec, norm_vec->x / distance, norm_vec->y / distance);
+    fprintf(stderr, "Unit Normal Vector:\n");
+    bv_to_string(*u_norm_vec);
+
+    // Calculate unit tangent vector
+    basic_vector unit_tangent_vector;
+    basic_vector *u_tan_vec = &unit_tangent_vector;
+    basic_vector_init(u_tan_vec, -1 * u_norm_vec->y, u_norm_vec->x);
+    fprintf(stderr, "Unit Tangent Vector:\n");
+    bv_to_string(*u_tan_vec);
+
+    // Calculate normal speeds
+    float vec1_normal_speed = vec1->x_vel * u_norm_vec->x + vec1->y_vel * u_norm_vec->y;
+    float vec2_normal_speed = vec2->x_vel * u_norm_vec->x + vec2->y_vel * u_norm_vec->y;
+
+    fprintf(stdout, "Vector 1 Normal Speed: %f\n", vec1_normal_speed);
+    fprintf(stdout, "Vector 2 Normal Speed: %f\n", vec2_normal_speed);
+
+    // Calculate tangent speeds
+    float vec1_tangent_speed = vec1->x_vel * u_tan_vec->x + vec1->y_vel * u_tan_vec->y;
+    float vec2_tangent_speed = vec2->x_vel * u_tan_vec->x + vec2->y_vel * u_tan_vec->y;
+
+    fprintf(stdout, "Vector 1 Tangent Speed: %f\n", vec1_tangent_speed);
+    fprintf(stdout, "Vector 2 Tangent Speed: %f\n", vec2_tangent_speed);
+
+    // Calculate new normal vecotrs
+    float vec1_new_normal = ( (vec1->mass * vec1_normal_speed) + (vec2->mass * vec2_normal_speed) + (vec2->mass * 1) * (vec2_normal_speed - vec1_normal_speed) ) / (vec1->mass + vec2->mass);
+    float vec2_new_normal = ( (vec1->mass * vec1_normal_speed) + (vec2->mass * vec2_normal_speed) + (vec1->mass * 1) * (vec1_normal_speed - vec2_normal_speed) ) / (vec1->mass + vec2->mass);
+
+    fprintf(stdout, "Vector 1 New Normal: %f\n", vec1_new_normal);
+    fprintf(stdout, "Vector 2 New Normal: %f\n\n", vec2_new_normal);
+
+    // Calculate new vectors
+    vec1->x_vel = u_norm_vec->x * vec1_new_normal + u_tan_vec->x * vec1_tangent_speed;
+    vec1->y_vel = u_norm_vec->y * vec1_new_normal + u_tan_vec->y * vec1_tangent_speed;
+
+    vec2->x_vel = u_norm_vec->x * vec2_new_normal + u_tan_vec->x * vec2_tangent_speed;
+    vec2->y_vel = u_norm_vec->y * vec2_new_normal + u_tan_vec->y * vec2_tangent_speed;
+
+    // Reset acceleration
+    vec1->x_acc = 0;
+    vec1->y_acc = 0;
+
+    vec2->x_acc = 0;
+    vec2->y_acc = 0;
+
+    to_string(*vec1);
+    to_string(*vec2);
 }
