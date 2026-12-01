@@ -9,8 +9,9 @@ typedef struct quadnode {
     int width;
     int height;
     int item_num;
-    vector *items[4];
+    vector *items;
     struct quadnode **children;
+    bool is_leaf;
 } quadnode;
 
 typedef struct {
@@ -18,9 +19,9 @@ typedef struct {
     int size;
 } pr_quadtree;
 
-void quadtree_init(pr_quadtree *tree, int width, int height);
-void quadnode_init(quadnode *nod, int x_coord, int y_coord, int width, int height);
-void add(quadnode *node, vector *vec);
+pr_quadtree *quadtree_init(int width, int height);
+quadnode *quadnode_init(int x_coord, int y_coord, int width, int height);
+void add(quadnode *node, vector vec);
 void clear_tree(pr_quadtree *tree);
 void clear_tree_help(quadnode *node);
 

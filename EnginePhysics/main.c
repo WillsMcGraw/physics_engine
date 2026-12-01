@@ -16,6 +16,8 @@
 
 // Global Variables
 pr_quadtree *tree;
+vector *vec_array = NULL;
+int num_vectors = 0;
 // vector ball1;
 // vector ball2;
 // vector ball3;
@@ -39,7 +41,9 @@ int main(int argc, char *argv[]) {
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "raylib - basic window");
     SetTargetFPS(60); 
 
-    quadtree_init(tree, SCREEN_WIDTH, SCREEN_HEIGHT);
+    tree = quadtree_init(SCREEN_WIDTH, SCREEN_HEIGHT);
+
+    vec_array = calloc(15, sizeof(vector));
 
     vector ball1;
     vector ball2;
@@ -48,7 +52,14 @@ int main(int argc, char *argv[]) {
     vector_init(&ball2, (float) 200, (float) 200, ball_mass, false);
     vector_init(&ball3, (float) 600, (float) 200, ball_mass, false);
 
-    add()
+    add(tree->root, ball1);
+    add(tree->root, ball2);
+    add(tree->root, ball3);
+
+    vec_array[0] = ball1;
+    vec_array[1] = ball2;
+    vec_array[2] = ball3;
+    num_vectors += 3;
 
     // Basic testing
     while (!WindowShouldClose()) {
@@ -61,20 +72,19 @@ int main(int argc, char *argv[]) {
 }
 
 static void update() {
-    check_keys(&ball1);
-    check_keys(&ball2);
-    check_keys(&ball3);
-    check_positioning(&ball1);
-    check_positioning(&ball2);
-    check_positioning(&ball3);
-    if (check_collision(ball1, ball2)) {
-        handle_collision(&ball1, &ball2);
+    for (int i = 0; i < num_vectors; i++) {
+        check_keys(&vec_array[i]);
+        check_positioning(&vec_array[i]);
     }
-    if (check_collision(ball1, ball3)) {
-        handle_collision(&ball1, &ball3);
+
+    if (check_collision(vec_array[0], vec_array[1])) {
+        handle_collision(&vec_array[0], &vec_array[1]);
     }
-    if (check_collision(ball2, ball3)) {
-        handle_collision(&ball2, &ball3);
+    if (check_collision(vec_array[0], vec_array[2])) {
+        handle_collision(&vec_array[0], &vec_array[2]);
+    }
+    if (check_collision(vec_array[1], vec_array[2])) {
+        handle_collision(&vec_array[1], &vec_array[2]);
     }
     
 }
@@ -86,9 +96,18 @@ static void draw() {
     BeginDrawing();
         ClearBackground(RAYWHITE);
         DrawText("Use W, A, S, D to move!", 190, 200, 20, LIGHTGRAY);
-        DrawCircle((int)ball1.x_pos, (int)ball1.y_pos, ball_radius, MAROON);
-        DrawCircle((int)ball2.x_pos, (int)ball2.y_pos, ball_radius, GREEN);
-        DrawCircle((int)ball3.x_pos, (int)ball3.y_pos, ball_radius, GREEN);
+
+        for (int i = 0; i < num_vectors; i++) {
+            if (i == 0) {
+                DrawCircle((int)vec_array[i].x_pos, (int)vec_array[i].y_pos, ball_radius, MAROON);
+            }
+            else {
+                DrawCircle((int)vec_array[i].x_pos, (int)vec_array[i].y_pos, ball_radius, GREEN);
+            }
+        }
+        // DrawCircle((int)ball1.x_pos, (int)ball1.y_pos, ball_radius, MAROON);
+        // DrawCircle((int)ball2.x_pos, (int)ball2.y_pos, ball_radius, GREEN);
+        // DrawCircle((int)ball3.x_pos, (int)ball3.y_pos, ball_radius, GREEN);
     EndDrawing();
 }
 
@@ -177,7 +196,7 @@ static void handle_collision(vector *vec1, vector *vec2) {
     basic_vector normal_vector;
     basic_vector *norm_vec = &normal_vector;
     basic_vector_init(norm_vec, vec2->x_pos - vec1->x_pos, vec2->y_pos - vec1->y_pos);
-    fprintf(stderr, "Normal Vector:\n");
+    fprintf(stdout, "Normal Vector:\n");
     bv_to_string(*norm_vec);
 
     float distance = sqrtf(norm_vec->x * norm_vec->x + norm_vec->y * norm_vec->y);
@@ -185,14 +204,14 @@ static void handle_collision(vector *vec1, vector *vec2) {
     basic_vector unit_normal_vector;
     basic_vector *u_norm_vec = &unit_normal_vector;
     basic_vector_init(u_norm_vec, norm_vec->x / distance, norm_vec->y / distance);
-    fprintf(stderr, "Unit Normal Vector:\n");
+    fprintf(stdout, "Unit Normal Vector:\n");
     bv_to_string(*u_norm_vec);
 
     // Calculate unit tangent vector
     basic_vector unit_tangent_vector;
     basic_vector *u_tan_vec = &unit_tangent_vector;
     basic_vector_init(u_tan_vec, -1 * u_norm_vec->y, u_norm_vec->x);
-    fprintf(stderr, "Unit Tangent Vector:\n");
+    fprintf(stdout, "Unit Tangent Vector:\n");
     bv_to_string(*u_tan_vec);
 
     // Calculate normal speeds

@@ -1,4 +1,5 @@
 #include <stdlib.h>
+#include <stdio.h>
 
 #include "pr_quadtree.h"
 
@@ -10,30 +11,33 @@ const int LOWER_RIGHT = 3;
 /**
  * A method to initialize a quad tree with a size of 0 and an empty root
  */
-void quadtree_init(pr_quadtree *tree, int width, int height) {
+pr_quadtree *quadtree_init(int width, int height) {
+    pr_quadtree *tree = malloc(sizeof(pr_quadtree));
     tree->size = 0;
-    tree->root = malloc(sizeof(quadnode));
-    quadnode_init(tree->root, 0, 0, width, height);
-
+    tree->root = quadnode_init(0, 0, width, height);
+    return tree;
 }
 
 /**
  * A method to initialize an empty quadnode covering the given coordinates
  */
-void quadnode_init(quadnode *node, int x_coord, int y_coord, int width, int height) {
+quadnode *quadnode_init(int x_coord, int y_coord, int width, int height) {
+    quadnode *node = malloc(sizeof(quadnode));
     node->x = x_coord;
     node->y = y_coord;
     node->width = width;
     node->height = height;
     node->item_num = 0;
     node->items = calloc(4, sizeof(vector));
-    node->children = NULL;
+    node->children = calloc(4, sizeof(quadnode));
+    node->is_leaf = true;
+    return node;
 }
 
-void add(quadnode *node, vector *vec) {
-    if (node->children != NULL) {
-        if (vec->x_pos < node->width / 2) {
-                if (vec->y_pos < node->height / 2) {
+void add(quadnode *node, vector vec) {
+    if (!node->is_leaf) {
+        if (vec.x_pos < node->width / 2) {
+                if (vec.y_pos < node->height / 2) {
                     add(node->children[UPPER_LEFT], vec);
                     return;
                 }
@@ -43,7 +47,7 @@ void add(quadnode *node, vector *vec) {
                 }
             }
             else {
-                if (vec->y_pos < node->height / 2) {
+                if (vec.y_pos < node->height / 2) {
                     add(node->children[UPPER_RIGHT], vec);
                     return;
                 }
@@ -61,21 +65,15 @@ void add(quadnode *node, vector *vec) {
     else {
         // New children
         node->children = calloc(4, sizeof(quadnode));
-        quadnode *upper_left;
-        quadnode *upper_right;
-        quadnode *lower_left;
-        quadnode *lower_right;
-
-        // Initialize all the new children
-        quadnode_init(upper_left, node->x, node->y, node->width / 2, node->height / 2);
-        quadnode_init(upper_right, node->width / 2, node->y, node->width, node->height / 2);
-        quadnode_init(lower_left, node->x, node->height / 2, node->width / 2, node->height);
-        quadnode_init(lower_right, node->width / 2, node->height / 2, node->width, node->height);
-
+        quadnode *upper_left = quadnode_init(node->x, node->y, node->width / 2, node->height / 2);
+        quadnode *upper_right = quadnode_init(node->width / 2, node->y, node->width, node->height / 2);
+        quadnode *lower_left = quadnode_init(node->x, node->height / 2, node->width / 2, node->height);
+        quadnode *lower_right = quadnode_init(node->width / 2, node->height / 2, node->width, node->height);
+    
         // Sort the current items into the new children
         for (int i = 0; i < 4; i += 1) {
-            if (node->items[i]->x_pos < node->width / 2) {
-                if (node->items[i]->y_pos < node->height / 2) {
+            if (node->items[i].x_pos < node->width / 2) {
+                if (node->items[i].y_pos < node->height / 2) {
                     add(upper_left, vec);
                 }
                 else {
@@ -83,7 +81,7 @@ void add(quadnode *node, vector *vec) {
                 }
             }
             else {
-                if (node->items[i]->y_pos < node->height / 2) {
+                if (node->items[i].y_pos < node->height / 2) {
                     add(upper_right, vec);
                 }
                 else {
