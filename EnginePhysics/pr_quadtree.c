@@ -48,36 +48,42 @@ void add(quadnode *node, vector *vec) {
         for (int i = 0; i < 4; i += 1) {
             if (node->items[i]->x_pos < node->width / 2) {
                 if (node->items[i]->y_pos < node->height / 2) {
-                    add_to_empty(upper_left, node->items[i]);
+                    add(upper_left, vec);
                 }
                 else {
-                    add_to_empty(lower_left, node->items[i]);
+                    add(lower_left, vec);
                 }
             }
             else {
                 if (node->items[i]->y_pos < node->height / 2) {
-                    add_to_empty(upper_right, node->items[i]);
+                    add(upper_right, vec);
                 }
                 else {
-                    add_to_empty(lower_right, node->items[i]);
+                    add(lower_right, vec);
                 }
             }
         }
     }
 }
 
-void add_to_empty(quadnode *node, vector *vec) {
-    node->items[0] = vec;
-    node->item_num += 1;
+/**
+ * A method to free the entirety of a quadtree
+ */
+void clear_tree(pr_quadtree *tree) {
+    clear_tree_help(tree->root);
+    free(tree);
 }
 
-// TODO: Do this shit w recursion dumbass
-void clear_tree(pr_quadtree *tree) {
-    quadnode *curr = tree->root;
+/**
+ * A recursive helper method that frees the nodes within a quadtree=
+ */
+void clear_tree_help(quadnode *node) {
+    quadnode *curr = node;
     
     for (int i = 0; i < 4; ) {
         while(curr->children != NULL) {
-            curr = curr->children[i];
+            clear_tree(curr->children[i]);
         }
+        free(curr);
     }
 }

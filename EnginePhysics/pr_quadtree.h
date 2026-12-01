@@ -20,5 +20,8 @@ typedef struct {
 
 void quadtree_init(pr_quadtree *tree, int width, int height);
 void quadnode_init(quadnode *nod, int x_coord, int y_coord, int width, int height);
+void add(quadnode *node, vector *vec);
+void clear_tree(pr_quadtree *tree);
+void clear_tree_help(quadnode *node);
 
 #endif
