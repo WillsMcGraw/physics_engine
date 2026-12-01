@@ -8,15 +8,17 @@
 #include "vector.h"
 #include "basic_vector.h"
 #include "raylib.h"
+#include "pr_quadtree.h"
 
 // Constants
 #define SCREEN_WIDTH 800
 #define SCREEN_HEIGHT 400
 
 // Global Variables
-vector ball1;
-vector ball2;
-vector ball3;
+pr_quadtree *tree;
+// vector ball1;
+// vector ball2;
+// vector ball3;
 float ball_acc = 10.0f; // 10 Pixels per second per second
 float friction_acc = 0.5; // 3 Pixels per second per second
 float ball_radius = 30; // 30 Pixel radius
@@ -37,9 +39,16 @@ int main(int argc, char *argv[]) {
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "raylib - basic window");
     SetTargetFPS(60); 
 
+    quadtree_init(tree, SCREEN_WIDTH, SCREEN_HEIGHT);
+
+    vector ball1;
+    vector ball2;
+    vector ball3;
     vector_init(&ball1, (float) SCREEN_WIDTH / 2, (float) SCREEN_HEIGHT / 2, ball_mass, true);
     vector_init(&ball2, (float) 200, (float) 200, ball_mass, false);
     vector_init(&ball3, (float) 600, (float) 200, ball_mass, false);
+
+    add()
 
     // Basic testing
     while (!WindowShouldClose()) {

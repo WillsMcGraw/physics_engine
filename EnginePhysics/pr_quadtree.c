@@ -2,6 +2,11 @@
 
 #include "pr_quadtree.h"
 
+const int UPPER_LEFT = 0;
+const int UPPER_RIGHT = 1;
+const int LOWER_LEFT = 2;
+const int LOWER_RIGHT = 3;
+
 /**
  * A method to initialize a quad tree with a size of 0 and an empty root
  */
@@ -26,6 +31,29 @@ void quadnode_init(quadnode *node, int x_coord, int y_coord, int width, int heig
 }
 
 void add(quadnode *node, vector *vec) {
+    if (node->children != NULL) {
+        if (vec->x_pos < node->width / 2) {
+                if (vec->y_pos < node->height / 2) {
+                    add(node->children[UPPER_LEFT], vec);
+                    return;
+                }
+                else {
+                    add(node->children[LOWER_LEFT], vec);
+                    return;
+                }
+            }
+            else {
+                if (vec->y_pos < node->height / 2) {
+                    add(node->children[UPPER_RIGHT], vec);
+                    return;
+                }
+                else {
+                    add(node->children[LOWER_RIGHT], vec);
+                    return;
+                }
+            }
+    }
+    
     if (node->item_num < 4) {
         node->items[node->item_num] = vec;
         node->item_num += 1;
@@ -82,7 +110,7 @@ void clear_tree_help(quadnode *node) {
     
     for (int i = 0; i < 4; ) {
         while(curr->children != NULL) {
-            clear_tree(curr->children[i]);
+            clear_tree_help(curr->children[i]);
         }
         free(curr);
     }
