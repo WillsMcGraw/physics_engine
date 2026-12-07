@@ -7,15 +7,15 @@
 // Header Files
 #include "vector.h"
 #include "basic_vector.h"
+#include "record.h"
 #include "raylib.h"
-#include "pr_quadtree.h"
+#include "config.h"
 
 // Constants
 #define SCREEN_WIDTH 800
 #define SCREEN_HEIGHT 400
 
 // Global Variables
-pr_quadtree *tree;
 vector *vec_array = NULL;
 int num_vectors = 0;
 // vector ball1;
@@ -26,6 +26,8 @@ float friction_acc = 0.5; // 3 Pixels per second per second
 float ball_radius = 30; // 30 Pixel radius
 float wall_bounce_factor = -0.95;
 float ball_mass = 1;
+
+record *vectors_array[NUM_BALLS];
 
 // Declarations
 static void update();
@@ -41,8 +43,6 @@ int main(int argc, char *argv[]) {
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "raylib - basic window");
     SetTargetFPS(60); 
 
-    tree = quadtree_init(SCREEN_WIDTH, SCREEN_HEIGHT);
-
     vec_array = calloc(15, sizeof(vector));
 
     vector ball1;
@@ -51,10 +51,6 @@ int main(int argc, char *argv[]) {
     vector_init(&ball1, (float) SCREEN_WIDTH / 2, (float) SCREEN_HEIGHT / 2, ball_mass, true);
     vector_init(&ball2, (float) 200, (float) 200, ball_mass, false);
     vector_init(&ball3, (float) 600, (float) 200, ball_mass, false);
-
-    add(tree->root, ball1);
-    add(tree->root, ball2);
-    add(tree->root, ball3);
 
     vec_array[0] = ball1;
     vec_array[1] = ball2;
@@ -252,3 +248,31 @@ static void handle_collision(vector *vec1, vector *vec2) {
     to_string(*vec1);
     to_string(*vec2);
 }
+
+static void initialize_vectors_and_array() {
+    int x = 100;
+    int y = (float) SCREEN_HEIGHT / 2;
+
+    for (int i = 0; i < NUM_BALLS; i++) {
+        vector ball;
+        if (i == 0) {
+            vector_init(&ball, x, y, ball_mass, true);
+        }
+        else {
+            vector_init(&ball, x, y, ball_mass, false);
+        }
+        record *rec = record_init(ball, i);        
+        vectors_array[i] = rec;
+    }
+}
+
+/*
+
+    vector ball1;
+    vector ball2;
+    vector ball3;
+    vector_init(&ball1, (float) SCREEN_WIDTH / 2, (float) SCREEN_HEIGHT / 2, ball_mass, true);
+    vector_init(&ball2, (float) 200, (float) 200, ball_mass, false);
+    vector_init(&ball3, (float) 600, (float) 200, ball_mass, false);
+
+*/
