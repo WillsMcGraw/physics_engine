@@ -265,14 +265,3 @@ static void initialize_vectors_and_array() {
         vectors_array[i] = rec;
     }
 }
-
-/*
-
-    vector ball1;
-    vector ball2;
-    vector ball3;
-    vector_init(&ball1, (float) SCREEN_WIDTH / 2, (float) SCREEN_HEIGHT / 2, ball_mass, true);
-    vector_init(&ball2, (float) 200, (float) 200, ball_mass, false);
-    vector_init(&ball3, (float) 600, (float) 200, ball_mass, false);
-
-*/
