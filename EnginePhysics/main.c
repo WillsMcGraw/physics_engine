@@ -11,10 +11,6 @@
 #include "raylib.h"
 #include "config.h"
 
-// Constants
-#define SCREEN_WIDTH 800
-#define SCREEN_HEIGHT 400
-
 // Global Variables
 vector *vec_array = NULL;
 int num_vectors = 0;

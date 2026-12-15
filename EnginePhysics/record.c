@@ -1,4 +1,5 @@
 #include "record.h"
+#include <stdlib.h>
 
 /**
  * A basic init function for record

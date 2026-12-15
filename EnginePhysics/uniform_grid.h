@@ -14,7 +14,7 @@
 typedef struct {
     float x;
     float y;
-    int cell_size;
+    float cell_size;
     int *vector_indices;
     int num_vectors;
 } cell;
@@ -25,14 +25,17 @@ typedef struct {
     cell *filled_cells[NUM_BALLS];
     int num_filled_cells;
     cell *cells[X_CELLS][Y_CELLS];
-    int width;
-    int height;
-    int cell_size;
+    float width;
+    float height;
+    float cell_size;
 } u_grid;
 
 u_grid *grid_init();
-cell *cell_init(int x, int y, int cell_size);
+cell *cell_init(int x, int y, float cell_size);
 void insert(int index, u_grid *grid);
+void full_clear(u_grid *grid);
+static void clear_cell(cell *curr_cell);
+void rebuild(u_grid *grid);
 static bool is_cell_in_filled_cells(cell *new_cell, u_grid *grid);
 static void insert_cell(cell *new_cell, u_grid *grid);
 

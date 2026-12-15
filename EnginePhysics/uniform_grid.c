@@ -3,7 +3,7 @@
 #define ARRAY_LEN(arr) (sizeof(arr) / sizeof((arr)[0]))
 
 extern float ball_radius;
-extern vector vectors_array[];
+// extern record vectors_array[];
 
 
 /**
@@ -19,7 +19,7 @@ u_grid *grid_init() {
     new_grid->cell_size = 2 * ball_radius;
 
     // Malloc memory for all cells
-    int size = new_grid->cell_size;
+    float size = new_grid->cell_size;
     for (int i = 0; i < X_CELLS; i++) {
         for (int k = 0; k < Y_CELLS; k++) {
             new_grid->cells[i][k] = cell_init(i, k, size);
@@ -32,7 +32,7 @@ u_grid *grid_init() {
 /**
  * A function to initialize a cell pointer
  */
-cell *cell_init(int x, int y, int cell_size) {
+cell *cell_init(int x, int y, float cell_size) {
     cell *new_cell = malloc(sizeof(cell));
     new_cell->x = (float)x;
     new_cell->y = (float)y;
@@ -46,8 +46,8 @@ cell *cell_init(int x, int y, int cell_size) {
  */
 void insert(int index, u_grid *grid) {
     // Calculate the corresponding cell position of the vecotr
-    int x_cell = vectors_array[index]->vec.x_pos / grid->cell_size;
-    int y_cell = vectors_array[index]->vec.y_pos / grid->cell_size;
+    int x_cell = (int) (vectors_array[index]->vec.x_pos / grid->cell_size);
+    int y_cell = (int) (vectors_array[index]->vec.y_pos / grid->cell_size);
 
     // Add the vector into the corresponding cell
     cell *curr_cell = grid->cells[x_cell][y_cell];
@@ -64,8 +64,31 @@ void insert(int index, u_grid *grid) {
     }
 }
 
-void rebuild(u_grid *grid) {
+/**
+ * A function that loops through every occupied cell and calls 
+ * the clear_cell function.
+ */
+void full_clear(u_grid *grid) {
+    for (int i = 0; i < grid->num_filled_cells; i++) {
+        clear_cell(grid->filled_cells[i]);
+    }
+    grid->num_filled_cells = 0;
+}
 
+/**
+ * A simple helper function to clear an occupied cell
+ */
+static void clear_cell(cell *curr_cell) {
+    curr_cell->num_vectors = 0;
+    free(curr_cell->vector_indices);
+}
+
+void rebuild(u_grid *grid) {
+    full_clear(grid);
+
+    for (int i = 0; i < NUM_BALLS; i++) {
+        insert(i, grid);
+    }
 }
 
 /**
@@ -91,3 +114,64 @@ static void insert_cell(cell *new_cell, u_grid *grid) {
     grid->filled_cells[grid->num_filled_cells] = new_cell;
     grid->num_filled_cells += 1;
 }
+
+/**
+ * A private helper function to remove a cell from the filled_cells
+ * field of the grid
+ */
+static void remove_cell(cell *removed_cell, u_grid *grid) {
+    cell *curr_cell;
+    for (int i = 0; i < grid->num_filled_cells; i++) {
+        curr_cell = grid->filled_cells[i];
+        if (curr_cell == removed_cell) {
+            grid->num_filled_cells -= 1;
+            grid->filled_cells[i] = grid->filled_cells[grid->num_filled_cells];
+            return;
+        }
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// /**
+//  * A function to remove a vector from a certain cell in the grid
+//  */
+// void remove(int index, cell *curr_cell) {
+//     // Iterate through vector_indices to find the index that holds the desired index
+//     int curr_index = 0;
+//     int vector_index = -1;
+//     while (curr_index < curr_cell->num_vectors && curr_cell->vector_indices[curr_index] != index) {
+//         if (curr_cell->vector_indices[curr_index] == index) {
+//             vector_index = index;
+//             break;
+//         }
+//         else {
+//             curr_index += 1;
+//         }  
+//     }
+
+//     if ()
+
+//     // Decrement num_vectors
+//     curr_cell->num_vectors -= 1;
+
+//     // Free vector_indices if there are no more vector indices stored
+//     if (curr_cell->num_vectors == 0) {
+//         free(curr_cell->vector_indices);
+//         return;
+//     }
+//     // Else, fill any possible gaps made during removal
+//     curr_cell->vector_indices[curr_index] = curr_cell->vector_indices[curr_cell->num_vectors];
+// }
