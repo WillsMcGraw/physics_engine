@@ -24,6 +24,7 @@ float ball_mass = 1;
 u_grid *grid;
 
 // Declarations
+void pilot_simulation();
 static void update();
 static void draw();
 static void check_keys(vector *ball);
@@ -37,6 +38,40 @@ int main(int argc, char *argv[]) {
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "raylib - basic window");
     SetTargetFPS(60); 
 
+    Rectangle pilot_button_rec = {(float) (SCREEN_WIDTH / 2) - BUTTON_SIZE_X, (float) (SCREEN_HEIGHT / 2) - BUTTON_SIZE_Y, (float) 2 * BUTTON_SIZE_X, (float) BUTTON_SIZE_Y};
+    Rectangle pilot_text_rec = {pilot_button_rec.x + 4, pilot_button_rec.y + 4, pilot_button_rec.width - 4, pilot_button_rec.height - 4};
+    char pilot_text[] = "Pilot Simulation"; 
+
+
+    Vector2 last_mouse = {0.0f, 0.0f};
+    Color borderColor = Fade(MAROON, 0.4f);
+    Font font = GetFontDefault(); 
+
+    while (!WindowShouldClose()) {
+        ClearBackground(RAYWHITE);
+
+        Vector2 mouse = GetMousePosition();
+
+        if (CheckCollisionPointRec(mouse, pilot_button_rec)) {
+            borderColor = MAROON;
+            if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+                pilot_simulation();
+            }
+        } 
+        else {
+            borderColor = Fade(MAROON, 0.4f);
+        }
+        BeginDrawing();
+            DrawRectangleRec(pilot_button_rec, WHITE);
+            DrawText(pilot_text, (float) (SCREEN_WIDTH / 2) - BUTTON_SIZE_X / 2, (float) (SCREEN_HEIGHT / 2) - BUTTON_SIZE_Y / 2, 12, BLACK);
+        EndDrawing();
+    }
+
+    pilot_simulation();
+}
+
+
+void pilot_simulation() {
     vec_array = calloc(NUM_BALLS, sizeof(vector));
 
     vector main_ball;

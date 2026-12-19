@@ -7,7 +7,8 @@
 #define SCREEN_HEIGHT 400
 #define SCREEN_WIDTH 800
 #define NUM_BALLS 28
-#define BUTTON_SIZE 50
+#define BUTTON_SIZE_X 150
+#define BUTTON_SIZE_Y 100
 
 extern vector *vec_array;
 
