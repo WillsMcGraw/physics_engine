@@ -34,7 +34,7 @@ typedef enum {
 // Declarations
 Rectangle draw_text_box_from_center(char *text, alignment align, float x_centerpoint, float y_centerpoint, float width, float height, float left_padding, float right_padding, float up_padding,  float down_padding, Color color, Color border_color, float border_width);
 Rectangle draw_text_box(char *text, alignment align, float x, float y, float width, float height, float left_padding, float right_padding, float up_padding,  float down_padding, Color color, Color border_color, float border_width);
-void pilot_simulation();
+void pilot_simulation(int num_balls);
 static void update();
 static void draw();
 static void check_keys(vector *ball);
@@ -65,7 +65,7 @@ int main(int argc, char *argv[]) {
 
         // Check if any of the buttons are being pressed
         if (CheckCollisionPointRec(mouse, button_list[0]) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-            pilot_simulation();
+            pilot_simulation(NUM_BALLS);
         } 
         else if (CheckCollisionPointRec(mouse, button_list[1]) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
             // CREATE & DELETE SIMULATION
@@ -126,22 +126,25 @@ Rectangle draw_text_box(char *text, alignment align, float x, float y, float wid
 }
 
 
-void pilot_simulation() {
-    vec_array = calloc(NUM_BALLS, sizeof(vector));
+void pilot_simulation(int num_balls) {
+    vec_array = calloc(num_balls, sizeof(vector));
 
     vector main_ball;
     vector_init(&main_ball, ball_radius, ball_radius, ball_mass, true);
     vec_array[0] = main_ball;
     num_vectors++;
     
-    for (int i = 1; i < NUM_BALLS; i++) {
+    for (int i = 1; i < num_balls; i++) {
         vector ball;
         vector_init(&ball, (float) (((i % 34) + 1) * (ball_radius + 2) * 2), (float) (ball_radius + 2) * 2 * ((i / 34) + 1), ball_mass, false);
         vec_array[i] = ball;
         num_vectors++;
     }
 
-    grid = grid_init();
+    int x_cells = SCREEN_WIDTH / (ball_radius * 2);
+    int y_cells = SCREEN_HEIGHT / (ball_radius * 2);
+
+    grid = grid_init(num_balls, x_cells, y_cells);
     rebuild(grid);
 
     // Basic testing
@@ -151,6 +154,7 @@ void pilot_simulation() {
     }
 
     // Cleanup
+    grid_clean_up(grid);
     CloseWindow();
 }
 
