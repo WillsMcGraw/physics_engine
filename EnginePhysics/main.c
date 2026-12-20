@@ -13,6 +13,7 @@
 #include "uniform_grid.h"
 
 // Global Variables
+u_grid *grid;
 vector *vec_array;
 int num_vectors = 0;
 float ball_acc = 20.0f; // 10 Pixels per second per second
@@ -22,11 +23,17 @@ float wall_bounce_factor = -0.95;
 float ball_mass = 1;
 float max_speed = 10.0f;
 
-u_grid *grid;
+// Enumerators
+
+typedef enum {
+    LEFT_ALIGNED,
+    CENTER_ALIGNED,
+    RIGHT_ALIGNED
+} alignment;
 
 // Declarations
-void draw_text_box_from_center(char *text, float x_centerpoint, float y_centerpoint, float width, float height, float left_padding, float right_padding, float up_padding,  float down_padding, Color color, Color border_color, float border_width);
-void draw_text_box(char *text, float x, float y, float width, float height, float left_padding, float right_padding, float up_padding,  float down_padding, Color color, Color border_color, float border_width);
+Rectangle draw_text_box_from_center(char *text, alignment align, float x_centerpoint, float y_centerpoint, float width, float height, float left_padding, float right_padding, float up_padding,  float down_padding, Color color, Color border_color, float border_width);
+Rectangle draw_text_box(char *text, alignment align, float x, float y, float width, float height, float left_padding, float right_padding, float up_padding,  float down_padding, Color color, Color border_color, float border_width);
 void pilot_simulation();
 static void update();
 static void draw();
@@ -35,70 +42,87 @@ static void check_positioning(vector *ball);
 static void check_max_speed(vector *ball);
 
 
+
 int main(int argc, char *argv[]) {
     // Initialize game window
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "raylib - basic window");
     SetTargetFPS(60); 
 
-    Rectangle pilot_button_rec = {(float) (SCREEN_WIDTH / 2) - BUTTON_SIZE_X, (float) (SCREEN_HEIGHT / 2) - BUTTON_SIZE_Y, (float) 2 * BUTTON_SIZE_X, (float) BUTTON_SIZE_Y};
-    Rectangle pilot_text_rec = {pilot_button_rec.x + 4, pilot_button_rec.y + 4, pilot_button_rec.width - 4, pilot_button_rec.height - 4};
+    // Text to be written on the simulation buttons
     char pilot_text[] = "Pilot Simulation"; 
+    char command_text[] = "Create & Delete Simulation";
+    char three_body_text[] = "3 Body Problem Simulation";
 
-
-    Vector2 last_mouse = {0.0f, 0.0f};
-    Color borderColor = Fade(MAROON, 0.4f);
-    Font font = GetFontDefault(); 
+    // Arrays to hold the simulation text and buttons
+    char *text_list[] = {pilot_text, command_text, three_body_text};
+    int num_simulations = 3;
+    Rectangle button_list[num_simulations];
 
     while (!WindowShouldClose()) {
         ClearBackground(RAYWHITE);
 
         Vector2 mouse = GetMousePosition();
 
-        if (CheckCollisionPointRec(mouse, pilot_button_rec)) {
-            borderColor = MAROON;
-            if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-                pilot_simulation();
-            }
+        // Check if any of the buttons are being pressed
+        if (CheckCollisionPointRec(mouse, button_list[0]) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+            pilot_simulation();
         } 
-        else {
-            borderColor = Fade(MAROON, 0.4f);
+        else if (CheckCollisionPointRec(mouse, button_list[1]) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+            // CREATE & DELETE SIMULATION
         }
+        else if (CheckCollisionPointRec(mouse, button_list[2]) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+            // 3 BODY PROBLEM SIMULATION
+        }
+
+        // Draw buttons
         BeginDrawing();
-            DrawRectangleRec(pilot_button_rec, WHITE);
-            DrawText(pilot_text, (float) (SCREEN_WIDTH / 2) - BUTTON_SIZE_X / 2, (float) (SCREEN_HEIGHT / 2) - BUTTON_SIZE_Y / 2, 12, BLACK);
+            for (int i = 0; i < num_simulations; i++) {
+                button_list[i] = draw_text_box_from_center(text_list[i], LEFT_ALIGNED, (float) SCREEN_WIDTH / 2, (float) 200 + 200 * i, (float) SCREEN_WIDTH / 4, 60.0f, 5.0f, 5.0f, 5.0f, 5.0f, RAYWHITE, MAROON, 5.0f);
+            }
         EndDrawing();
     }
-
-    pilot_simulation();
 }
 
 /**
  * Draw a text box based on a specific centerpoint
  */
-void draw_text_box_from_center(char *text, float x_centerpoint, float y_centerpoint, float width, float height, float left_padding, float right_padding, float up_padding,  float down_padding, Color color, Color border_color, float border_width) {
+Rectangle draw_text_box_from_center(char *text, alignment align, float x_centerpoint, float y_centerpoint, float width, float height, float left_padding, float right_padding, float up_padding,  float down_padding, Color color, Color border_color, float border_width) {
     float x = x_centerpoint - width / 2;
     float y = y_centerpoint - height / 2;
 
-    draw_text_box(text, x, y, width, height, left_padding, right_padding, up_padding, down_padding, color, border_color, border_width);
+    return draw_text_box(text, align, x, y, width, height, left_padding, right_padding, up_padding, down_padding, color, border_color, border_width);
 }
 
 /**
  * Draw a text box with the given padding and given border
  */
-void draw_text_box(char *text, float x, float y, float width, float height, float left_padding, float right_padding, float up_padding, float down_padding, Color color, Color border_color, float border_width) {
+Rectangle draw_text_box(char *text, alignment align, float x, float y, float width, float height, float left_padding, float right_padding, float up_padding, float down_padding, Color color, Color border_color, float border_width) {
     float inner_box_x = x + border_width;
     float inner_box_y = y + border_width;
     float inner_box_width = width - 2 * border_width;
-    float inner_box_height = width - 2 * border_width;
-
-    float text_box_x = inner_box_x + left_padding;
-    float text_box_y = inner_box_y + up_padding;
-    float text_box_width = inner_box_width - left_padding - right_padding;
-    float text_box_height = inner_box_height - left_padding - right_padding;
+    float inner_box_height = height - 2 * border_width;
     
-    DrawRectangle(x, y, width, height, border_color);
-    DrawRectangle(inner_box_x, inner_box_y, inner_box_width, inner_box_height, color);
-    DrawText(text, text_box_x, text_box_y, 16, BLACK);
+    Rectangle border_rec = {x, y, width, height};
+    Rectangle inner_rec = {inner_box_x, inner_box_y, inner_box_width, inner_box_height};
+
+    DrawRectangleRec(border_rec, border_color);
+    DrawRectangleRec(inner_rec, color);
+
+    switch (align) {
+        case LEFT_ALIGNED:
+            float text_box_x = inner_box_x + left_padding;
+            float text_box_y = inner_box_y + up_padding;
+            float text_box_width = inner_box_width - left_padding - right_padding;
+            float text_box_height = inner_box_height - left_padding - right_padding;
+
+            DrawText(text, text_box_x, text_box_y, 16, BLACK);
+            break;
+        case CENTER_ALIGNED:
+
+    }
+    
+
+    return border_rec;
 }
 
 
