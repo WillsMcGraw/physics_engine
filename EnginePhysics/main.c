@@ -15,22 +15,24 @@
 // Global Variables
 vector *vec_array;
 int num_vectors = 0;
-float ball_acc = 10.0f; // 10 Pixels per second per second
-float friction_acc = 0.5; // 3 Pixels per second per second
-float ball_radius = 30; // 30 Pixel radius
+float ball_acc = 20.0f; // 10 Pixels per second per second
+float friction_acc = 0.2; // 3 Pixels per second per second
+float ball_radius = 20; // 30 Pixel radius
 float wall_bounce_factor = -0.95;
 float ball_mass = 1;
+float max_speed = 10.0f;
 
 u_grid *grid;
 
 // Declarations
+void draw_text_box_from_center(char *text, float x_centerpoint, float y_centerpoint, float width, float height, float left_padding, float right_padding, float up_padding,  float down_padding, Color color, Color border_color, float border_width);
+void draw_text_box(char *text, float x, float y, float width, float height, float left_padding, float right_padding, float up_padding,  float down_padding, Color color, Color border_color, float border_width);
 void pilot_simulation();
 static void update();
 static void draw();
 static void check_keys(vector *ball);
 static void check_positioning(vector *ball);
-// static bool check_collision(vector ball_1, vector ball_2);
-// static void handle_collision(vector *ball_1, vector *ball_2);
+static void check_max_speed(vector *ball);
 
 
 int main(int argc, char *argv[]) {
@@ -70,6 +72,35 @@ int main(int argc, char *argv[]) {
     pilot_simulation();
 }
 
+/**
+ * Draw a text box based on a specific centerpoint
+ */
+void draw_text_box_from_center(char *text, float x_centerpoint, float y_centerpoint, float width, float height, float left_padding, float right_padding, float up_padding,  float down_padding, Color color, Color border_color, float border_width) {
+    float x = x_centerpoint - width / 2;
+    float y = y_centerpoint - height / 2;
+
+    draw_text_box(text, x, y, width, height, left_padding, right_padding, up_padding, down_padding, color, border_color, border_width);
+}
+
+/**
+ * Draw a text box with the given padding and given border
+ */
+void draw_text_box(char *text, float x, float y, float width, float height, float left_padding, float right_padding, float up_padding, float down_padding, Color color, Color border_color, float border_width) {
+    float inner_box_x = x + border_width;
+    float inner_box_y = y + border_width;
+    float inner_box_width = width - 2 * border_width;
+    float inner_box_height = width - 2 * border_width;
+
+    float text_box_x = inner_box_x + left_padding;
+    float text_box_y = inner_box_y + up_padding;
+    float text_box_width = inner_box_width - left_padding - right_padding;
+    float text_box_height = inner_box_height - left_padding - right_padding;
+    
+    DrawRectangle(x, y, width, height, border_color);
+    DrawRectangle(inner_box_x, inner_box_y, inner_box_width, inner_box_height, color);
+    DrawText(text, text_box_x, text_box_y, 16, BLACK);
+}
+
 
 void pilot_simulation() {
     vec_array = calloc(NUM_BALLS, sizeof(vector));
@@ -81,7 +112,7 @@ void pilot_simulation() {
     
     for (int i = 1; i < NUM_BALLS; i++) {
         vector ball;
-        vector_init(&ball, (float) (((i % 7) + 1) * (ball_radius + 10) * 2), (float) (ball_radius + 10) * 2 * ((i / 7) + 1), ball_mass, false);
+        vector_init(&ball, (float) (((i % 34) + 1) * (ball_radius + 2) * 2), (float) (ball_radius + 2) * 2 * ((i / 34) + 1), ball_mass, false);
         vec_array[i] = ball;
         num_vectors++;
     }
@@ -106,10 +137,13 @@ static void update() {
     for (int i = 0; i < num_vectors; i++) {
         check_keys(&vec_array[i]);
         check_positioning(&vec_array[i]);
+        check_max_speed(&vec_array[i]);
     }
 
     rebuild(grid);
     check_collisions(grid);    
+
+    DrawFPS(10, 10);
 }
 
 /**
@@ -200,4 +234,14 @@ static void check_positioning(vector *ball) {
         ball->y_pos = SCREEN_HEIGHT - ball_radius;
         ball->y_vel *= wall_bounce_factor;
     }   
+}
+
+static void check_max_speed(vector *ball) {
+    if (ball->x_vel >= max_speed) {
+        ball->x_vel = max_speed;
+    }
+
+    if (ball->y_vel >= max_speed) {
+        ball->y_vel = max_speed;
+    }
 }

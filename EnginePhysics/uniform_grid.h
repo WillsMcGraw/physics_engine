@@ -11,8 +11,8 @@
 #include <math.h>
 #include <stdio.h>
 
-#define X_CELLS 14
-#define Y_CELLS 7
+#define X_CELLS 40
+#define Y_CELLS 20
 #define MAX_VECTORS_IN_ONE_CELL 4
 
 typedef struct {
