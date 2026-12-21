@@ -33,10 +33,11 @@ typedef struct {
     float height;
     float cell_size;
     int num_balls;
+    int max_num_balls;
 } u_grid;
 
 // Init Functions
-u_grid *grid_init(int num_balls, int x_cells, int y_cells);
+u_grid *grid_init(int max_num_balls, int x_cells, int y_cells);
 u_cell *cell_init(int x, int y, float cell_size);
 
 // Main Functions

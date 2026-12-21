@@ -43,6 +43,7 @@ static void check_keys(vector *ball);
 static void check_positioning(vector *ball);
 static void check_max_speed(vector *ball);
 static bool is_mouse_intersecting_ball(vector ball);
+static float get_random_impulse();
 
 
 
@@ -144,12 +145,14 @@ void pilot_simulation(int num_balls) {
     vector_init(&main_ball, ball_radius, ball_radius, ball_mass, true);
     vec_array[0] = main_ball;
     num_vectors++;
+    insert(0, grid);
     
     for (int i = 1; i < num_balls; i++) {
         vector ball;
         vector_init(&ball, (float) (((i % 10) + 1) * (ball_radius + 2) * 2), (float) (ball_radius + 2) * 2 * ((i / 10) + 1), ball_mass, false);
         vec_array[i] = ball;
         num_vectors++;
+        insert(i, grid);
     }
 
     // Basic testing
@@ -176,7 +179,7 @@ void create_delete_simulation() {
 
     while (!WindowShouldClose()) {
         if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-            left_is_pressed;
+            left_is_pressed = true;
         }
 
         bool ball_intersection = false;
@@ -192,14 +195,18 @@ void create_delete_simulation() {
 
         Vector2 mouse = GetMousePosition();
 
-        if (!ball_intersection && IsMouseButtonReleased(MOUSE_LEFT_BUTTON) && left_is_pressed) {
+        if (!ball_intersection && IsMouseButtonReleased(MOUSE_LEFT_BUTTON) && left_is_pressed && grid->num_balls < grid->max_num_balls) {
             vector ball;
             vector_init(&ball, (float) mouse.x, (float) mouse.y, ball_mass, false);
+            ball.x_vel = get_random_impulse();
+            ball.y_vel = get_random_impulse();
             vec_array[num_vectors] = ball;
-            num_vectors++;
+            insert(num_vectors, grid);
+            num_vectors += 1;
+            
             left_is_pressed = false;
         }
-
+        update();
         draw_create_delete();
     }
 
@@ -215,10 +222,11 @@ static void update() {
         check_keys(&vec_array[i]);
         check_positioning(&vec_array[i]);
         check_max_speed(&vec_array[i]);
+
     }
 
     rebuild(grid);
-    check_collisions(grid);    
+    check_collisions(grid);
 
     DrawFPS(10, 10);
 }
@@ -349,4 +357,13 @@ static bool is_mouse_intersecting_ball(vector ball) {
     float distance = sqrtf(x_dist * x_dist + y_dist * y_dist);
 
     return distance <= ball_radius;
+}
+
+/**
+ * Returns a random float between [-max_speed, max_speed]
+ */
+static float get_random_impulse() {
+    float random = (float) ((rand() % (int) (max_speed * 2 + 1)) + 1) - max_speed;
+    printf("%f", random);
+    return random;
 }

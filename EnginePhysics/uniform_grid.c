@@ -7,7 +7,7 @@ extern float ball_radius;
 /**
  * A function to initialize a grid pointer
  */
-u_grid *grid_init(int num_balls, int x_cells, int y_cells) {
+u_grid *grid_init(int max_num_balls, int x_cells, int y_cells) {
     u_grid *grid = malloc(sizeof(u_grid));
 
     // Initialize basic fields
@@ -17,10 +17,11 @@ u_grid *grid_init(int num_balls, int x_cells, int y_cells) {
     grid->width = SCREEN_WIDTH;
     grid->height = SCREEN_HEIGHT;
     grid->cell_size = 2 * ball_radius;
-    grid->num_balls = num_balls;
+    grid->max_num_balls = max_num_balls;
+    grid->num_balls = 0;
 
     // Initialize the dynamically allocated arrays
-    grid->filled_cells = calloc(num_balls, sizeof(u_cell *));
+    grid->filled_cells = calloc(max_num_balls, sizeof(u_cell *));
     u_cell ***arr = calloc(grid->x_cells, sizeof(u_cell *));
     for (int i = 0; i < grid->x_cells; i++) {
         arr[i] =  calloc(grid->y_cells, sizeof(u_cell *));
@@ -55,6 +56,10 @@ u_cell *cell_init(int x, int y, float cell_size) {
  * A function that inserts a vector into it's respective cell on the grid
  */
 void insert(int vec_index, u_grid *grid) {
+    if (grid->num_balls >= grid->max_num_balls) {
+        return;
+    }
+
     // Pull the vector and calculate the indices of its respective grid cell
     vector vec = vec_array[vec_index];
     int x_index = (int) (vec.x_pos / grid->cell_size);
@@ -68,7 +73,7 @@ void insert(int vec_index, u_grid *grid) {
     // If there are no vectors stored in the cell, the vector indices array 
     // needs to get allocated
     if (cell->num_vectors == 0) {
-        cell->vector_indices = calloc(grid->num_balls, sizeof(int));
+        cell->vector_indices = calloc(MAX_VECTORS_IN_ONE_CELL, sizeof(int));
     }
 
     // Store the new vector index and increment the count
@@ -89,6 +94,8 @@ void insert(int vec_index, u_grid *grid) {
         grid->filled_cells[grid->num_filled_cells] = cell;
         grid->num_filled_cells += 1;
     }
+
+    grid->num_balls += 1;
 }
 
 /**
@@ -115,9 +122,12 @@ void reset_grid(u_grid *grid) {
 void rebuild(u_grid *grid) {
     // Reset the grid
     reset_grid(grid);
+
+    int old_num_balls = grid->num_balls;
+    grid->num_balls = 0;
     
     // Reinsert each vector into the grid
-    for (int i = 0; i < grid->num_balls; i++) {
+    for (int i = 0; i < old_num_balls; i++) {
         insert(i, grid);
     }
 }
