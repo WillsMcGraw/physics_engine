@@ -216,6 +216,12 @@ static void handle_collision_pair(vector *vec1, vector *vec2) {
     basic_vector *u_norm_vec = &unit_normal_vector;
     basic_vector_init(u_norm_vec, norm_vec->x / distance, norm_vec->y / distance);
 
+    // If the vectors are already moving apart, do nothing
+    float velocity_along_normal = ((vec2->x_vel - vec1->x_vel) * unit_normal_vector.x) + ((vec2->y_vel - vec1->y_vel) * unit_normal_vector.y);
+    if (velocity_along_normal > 0.0f) {
+        return;
+    }
+
     // Calculate unit tangent vector
     basic_vector unit_tangent_vector;
     basic_vector *u_tan_vec = &unit_tangent_vector;
