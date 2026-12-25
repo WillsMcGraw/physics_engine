@@ -191,30 +191,20 @@ void create_delete_simulation() {
 
         bool ball_intersection = false;
         for (int i = 0; i < num_vectors; i++) {
-            if (is_mouse_intersecting_ball(vec_array[i])) {
+            if (is_mouse_intersecting_ball(vec_array[i]) && !vec_array[i].is_tombstone) {
                 ball_intersection = true;
 
                 if (IsMouseButtonPressed(MOUSE_RIGHT_BUTTON)) {
                     remove_vector(i, grid);
                     if (i == num_vectors - 1) {
-                        printf("Removing last added vector\n");
-
                         num_vectors--;
                     }
                     else {
-                        printf("Removing %dth vector\n", i);
-
                         vector vec = vec_array[i];
-
-                        printf("Vector pulled\n");
                         vec.is_tombstone = true;
                         vec_array[i] = vec;
-                        printf("Vector reassigned.\n");
                         tombstone_indices[num_tombstones] = i;
-                        printf("Tombstone index recorded\n");
                         num_tombstones += 1;
-
-                        printf("Removing %dth vector complete\n", i);
                     }
                 }
             }
@@ -347,7 +337,7 @@ static void check_keys(vector *ball) {
     }
 
     // Calculate friction from lack of key presses
-    if (!keyDown) {
+    if (!keyDown && !ball->is_tombstone) {
         if (ball->x_vel != 0) {
             ball->x_vel += copysignf(friction_acc * dt, -1 * ball->x_vel);
         }
@@ -361,6 +351,10 @@ static void check_keys(vector *ball) {
  * A private helper function to calculate the new positioning of a ball
  */
 static void check_positioning(vector *ball) {
+    if (ball->is_tombstone) {
+        return;
+    }
+    
     // Calculate new posiitons
     ball->x_pos += ball->x_vel;
     ball->y_pos += ball->y_vel;        

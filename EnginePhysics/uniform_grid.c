@@ -3,6 +3,7 @@
 
 // External variables
 extern float ball_radius;
+extern int num_vectors;
 
 /**
  * A function to initialize a grid pointer
@@ -122,6 +123,7 @@ void remove_vector(int vec_index, u_grid *grid) {
                 // The vector index is the only index stored
                 else if (cell->num_vectors == 1) {
                     cell->num_vectors = 0;
+                    free(cell->vector_indices);
                 }
 
                 // Any other possibility
@@ -131,6 +133,7 @@ void remove_vector(int vec_index, u_grid *grid) {
                 }
 
                 grid->num_balls -= 1;
+
 
                 // Return because it shouldn't be possible for any other cell to also hold the vector index
                 return;
@@ -164,11 +167,15 @@ void rebuild(u_grid *grid) {
     // Reset the grid
     reset_grid(grid);
 
-    int old_num_balls = grid->num_balls;
+    // int old_num_balls = grid->num_balls;
     grid->num_balls = 0;
     
     // Reinsert each vector into the grid
-    for (int i = 0; i < old_num_balls; i++) {
+    for (int i = 0; i < num_vectors; i++) {
+        if (vec_array[i].is_tombstone) {
+            continue;
+        }
+
         insert(i, grid);
     }
 }
