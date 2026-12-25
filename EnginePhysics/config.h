@@ -7,8 +7,8 @@
 #define SCREEN_HEIGHT 800
 #define SCREEN_WIDTH 1600
 
-#define NUM_BALLS 150
-#define MAX_C_D_BALLS 99
+#define NUM_BALLS 10
+#define MAX_C_D_BALLS 10
 
 extern vector *vec_array;
 

@@ -21,6 +21,9 @@ void vector_init(vector *vec, float x, float y, float m, bool main) {
 
     // Main init
     vec->is_main = main;
+
+    // Tombstone init
+    vec->is_tombstone = false;
 }
 
 /**

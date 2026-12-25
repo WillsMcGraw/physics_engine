@@ -99,6 +99,47 @@ void insert(int vec_index, u_grid *grid) {
 }
 
 /**
+ * A function to remove a vector from the grid
+ */
+void remove_vector(int vec_index, u_grid *grid) {
+    // No vectors that can be removed
+    if (grid->num_balls == 0) {
+        return;
+    }
+
+    // Iterate through every filled cell
+    for (int i = 0; i < grid->num_filled_cells; i++) {
+        u_cell *cell = grid->filled_cells[i];
+
+        // Iterate through every vector within a filled cell
+        for (int k = 0; k < cell->num_vectors; k++) {
+            if (cell->vector_indices[k] == vec_index) {
+                // The vector index is stored at the end of the list of vector_indices
+                if (k == cell->num_vectors - 1) {
+                    cell->num_vectors--;
+                }
+
+                // The vector index is the only index stored
+                else if (cell->num_vectors == 1) {
+                    cell->num_vectors = 0;
+                }
+
+                // Any other possibility
+                else {
+                    cell->num_vectors -= 1;
+                    cell->vector_indices[k] = cell->vector_indices[cell->num_vectors];
+                }
+
+                grid->num_balls -= 1;
+
+                // Return because it shouldn't be possible for any other cell to also hold the vector index
+                return;
+            }
+        }
+    }
+}
+
+/**
  * A function that resets a grid to its base state
  */
 void reset_grid(u_grid *grid) {
@@ -179,12 +220,28 @@ void check_collisions(u_grid *grid) {
         // Check each possible pair to see if they're colliding. If they are,
         // handle the collision. Unefficient but unsure how to otherwise implement.
         for (int i = 0; i < num_vec_indices; i++) {
+            // If the vector is "dead" (AKA a tombstone), skip over it
+            if (vec_array[vec_indices_array[i]].is_tombstone) {
+                continue;
+            }
+
             for (int k = i + 1; k < num_vec_indices; k++) {
+                // If the vector is "dead" (AKA a tombstone), skip over it
+                if (vec_array[vec_indices_array[k]].is_tombstone) {
+                    continue;
+                }
+
+                // Create a pair struct connecting our two vectors
                 f_pair pair = pair_init(vec_indices_array[i], vec_indices_array[k]);
                 
+                // If the pair is colliding and the pair has not already been examined, handle the colliison
                 if (check_collision_pair(vec_indices_array[i], vec_indices_array[k])
                     && !contains_pair(pair, frames, num_frames)) {
+
+                    // Handle collision
                     handle_collision_pair(&vec_array[vec_indices_array[i]], &vec_array[vec_indices_array[k]]);
+
+                    // Add it to the list of pair frames handled
                     frames[num_frames] = pair;
                     num_frames += 1;
                 }

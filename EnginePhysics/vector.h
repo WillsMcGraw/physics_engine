@@ -10,6 +10,7 @@ typedef struct {
     float y_acc;
     float mass;
     bool is_main;
+    bool is_tombstone;
 } vector;
 
 void vector_init(vector *vec, float x, float y, float m, bool main);

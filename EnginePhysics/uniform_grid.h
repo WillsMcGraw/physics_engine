@@ -42,6 +42,7 @@ u_cell *cell_init(int x, int y, float cell_size);
 
 // Main Functions
 void insert(int vec_index, u_grid *grid);
+void remove_vector(int vec_index, u_grid *grid);
 void reset_grid(u_grid *grid);
 void rebuild(u_grid *grid);
 void grid_clean_up(u_grid *grid);

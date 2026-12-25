@@ -14,11 +14,16 @@
 
 // Global Variables
 u_grid *grid;
+
 vector *vec_array;
 int num_vectors = 0;
+
+int *tombstone_indices;
+int num_tombstones;
+
 float ball_acc = 20.0f; // 10 Pixels per second per second
 float friction_acc = 0.2; // 3 Pixels per second per second
-float ball_radius = 20; // 30 Pixel radius
+float ball_radius = 100; // 30 Pixel radius
 float wall_bounce_factor = -0.95;
 float ball_mass = 1;
 float max_speed = 10.0f;
@@ -163,11 +168,13 @@ void pilot_simulation(int num_balls) {
 
     // Cleanup
     grid_clean_up(grid);
+    free(vec_array);
     num_vectors = 0;
 }
 
 void create_delete_simulation() {
     vec_array = calloc(MAX_C_D_BALLS, sizeof(vector));
+    tombstone_indices = calloc(MAX_C_D_BALLS, sizeof(int));
 
     // Initialize the grid
     int x_cells = SCREEN_WIDTH / (ball_radius * 2);
@@ -188,7 +195,27 @@ void create_delete_simulation() {
                 ball_intersection = true;
 
                 if (IsMouseButtonPressed(MOUSE_RIGHT_BUTTON)) {
-                    // TODO: Add ball deletion functionality here
+                    remove_vector(i, grid);
+                    if (i == num_vectors - 1) {
+                        printf("Removing last added vector\n");
+
+                        num_vectors--;
+                    }
+                    else {
+                        printf("Removing %dth vector\n", i);
+
+                        vector vec = vec_array[i];
+
+                        printf("Vector pulled\n");
+                        vec.is_tombstone = true;
+                        vec_array[i] = vec;
+                        printf("Vector reassigned.\n");
+                        tombstone_indices[num_tombstones] = i;
+                        printf("Tombstone index recorded\n");
+                        num_tombstones += 1;
+
+                        printf("Removing %dth vector complete\n", i);
+                    }
                 }
             }
         }
@@ -200,9 +227,24 @@ void create_delete_simulation() {
             vector_init(&ball, (float) mouse.x, (float) mouse.y, ball_mass, false);
             ball.x_vel = get_random_impulse();
             ball.y_vel = get_random_impulse();
-            vec_array[num_vectors] = ball;
-            insert(num_vectors, grid);
-            num_vectors += 1;
+
+            // If there are no tombstones, add the next vector to the end of the list
+            if (num_tombstones == 0) {
+                vec_array[num_vectors] = ball;
+                insert(num_vectors, grid);
+                num_vectors += 1;
+            }
+
+            // There are tombstones to replace
+            else {
+                num_tombstones -= 1;
+                int insert_index = tombstone_indices[num_tombstones];
+
+                vec_array[insert_index] = ball;
+                insert(insert_index, grid);
+            }
+
+            
             
             left_is_pressed = false;
         }
@@ -211,6 +253,10 @@ void create_delete_simulation() {
     }
 
     grid_clean_up(grid);
+
+    free(vec_array);
+    free(tombstone_indices);
+
     num_vectors = 0;
 }
 
@@ -260,6 +306,10 @@ static void draw_create_delete() {
         DrawText("Left click to add a circle, right click to delete a circle!", 190, 200, 20, LIGHTGRAY);
 
         for (int i = 0; i < num_vectors; i++) {
+            if (vec_array[i].is_tombstone) {
+                continue;
+            }
+            
             DrawCircle((int)vec_array[i].x_pos, (int)vec_array[i].y_pos, ball_radius, YELLOW);
         }
     EndDrawing();
