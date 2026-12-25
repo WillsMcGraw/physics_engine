@@ -173,6 +173,7 @@ void pilot_simulation(int num_balls) {
 }
 
 void create_delete_simulation() {
+    // Initialize the arrays
     vec_array = calloc(MAX_C_D_BALLS, sizeof(vector));
     tombstone_indices = calloc(MAX_C_D_BALLS, sizeof(int));
 
@@ -182,27 +183,37 @@ void create_delete_simulation() {
     grid = grid_init(MAX_C_D_BALLS, x_cells, y_cells);
     rebuild(grid);
 
+    // Initialize a variable to track if the left mouse button is pressed
     bool left_is_pressed = false;
+    bool is_holding_vector = false;
 
     while (!WindowShouldClose()) {
+        // If the mouse button is pressed, mark it true
         if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
             left_is_pressed = true;
         }
 
         bool ball_intersection = false;
+        // Iterate through every vector and check if the mouse is intersecting it
         for (int i = 0; i < num_vectors; i++) {
-            if (is_mouse_intersecting_ball(vec_array[i]) && !vec_array[i].is_tombstone) {
+            // If mouse is intersecting, check for left and right clicks
+            if (!vec_array[i].is_tombstone && is_mouse_intersecting_ball(vec_array[i])) {
                 ball_intersection = true;
-
+                // If right mouse button is clicked, remove the vector
                 if (IsMouseButtonPressed(MOUSE_RIGHT_BUTTON)) {
                     remove_vector(i, grid);
+                    // If this is the most recently added vector, remove it
                     if (i == num_vectors - 1) {
                         num_vectors--;
                     }
+                    // Remove is and replace it with a tombstone
                     else {
+                        // Create the tombstone vector and add it to the list
                         vector vec = vec_array[i];
                         vec.is_tombstone = true;
                         vec_array[i] = vec;
+
+                        // Mark the tombstone location
                         tombstone_indices[num_tombstones] = i;
                         num_tombstones += 1;
                     }
@@ -212,7 +223,33 @@ void create_delete_simulation() {
 
         Vector2 mouse = GetMousePosition();
 
-        if (!ball_intersection && IsMouseButtonReleased(MOUSE_LEFT_BUTTON) && left_is_pressed && grid->num_balls < grid->max_num_balls) {
+        if (is_holding_vector) {
+            is_holding_vector = false;
+        }
+
+        if (ball_intersection && !is_holding_vector) {
+            left_is_pressed = false;
+            is_holding_vector = true;
+
+            for (int i = 0; i < num_vectors; i++) {
+                if (!vec_array[i].is_tombstone && is_mouse_intersecting_ball(vec_array[i])) {
+                    if (IsMouseButtonDown(MOUSE_LEFT_BUTTON)) {
+                        float dt = GetFrameTime(); 
+                        
+                        vector new_vec = vec_array[i];
+                        // new_vec.x_vel = (mouse.x - vec_array[i].x_pos) * dt;
+                        // new_vec.y_vel = (mouse.y - vec_array[i].y_pos) * dt;
+                        new_vec.x_pos = mouse.x;
+                        new_vec.y_pos = mouse.y;
+
+                        vec_array[i] = new_vec;
+                    }
+                }
+            }
+        }
+        // If left mouse button is clicked when it is not intersecting a ball
+        else if (!ball_intersection && IsMouseButtonReleased(MOUSE_LEFT_BUTTON) && left_is_pressed && grid->num_balls < grid->max_num_balls) {
+            // Initialize the newly added vector
             vector ball;
             vector_init(&ball, (float) mouse.x, (float) mouse.y, ball_mass, false);
             ball.x_vel = get_random_impulse();
@@ -225,7 +262,7 @@ void create_delete_simulation() {
                 num_vectors += 1;
             }
 
-            // There are tombstones to replace
+            // There are tombstones to replace, replace htem
             else {
                 num_tombstones -= 1;
                 int insert_index = tombstone_indices[num_tombstones];
@@ -233,20 +270,18 @@ void create_delete_simulation() {
                 vec_array[insert_index] = ball;
                 insert(insert_index, grid);
             }
-
-            
             
             left_is_pressed = false;
         }
+
         update();
         draw_create_delete();
     }
 
+    // Clean up
     grid_clean_up(grid);
-
     free(vec_array);
     free(tombstone_indices);
-
     num_vectors = 0;
 }
 
